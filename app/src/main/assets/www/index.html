@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>R-34 IPTV — مشغل 4K المتطور</title>
+  <meta name="theme-color" content="#00e5ff">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/extra.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo">R-34</div>
+        <div class="brand-text">
+          <h1>R-34 IPTV</h1>
+          <span>4K ULTRA ENGINE</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-btn active" data-view="home">
+          <span class="nav-left">🏠 الرئيسية</span>
+        </button>
+        <button class="nav-btn" data-view="live">
+          <span class="nav-left">📡 البث المباشر</span>
+          <span class="badge" id="badgeLive">0</span>
+        </button>
+        <button class="nav-btn" data-view="movies">
+          <span class="nav-left">🎬 الأفلام 4K</span>
+          <span class="badge" id="badgeMovies">0</span>
+        </button>
+        <button class="nav-btn" data-view="series">
+          <span class="nav-left">📺 المسلسلات</span>
+          <span class="badge" id="badgeSeries">0</span>
+        </button>
+        <button class="nav-btn" data-view="favorites">
+          <span class="nav-left">❤️ المفضلة الدائمة</span>
+          <span class="badge" id="badgeFav">0</span>
+        </button>
+        <button class="nav-btn" data-view="history">
+          <span class="nav-left">🕒 سجل المشاهدة</span>
+        </button>
+      </nav>
+
+      <div class="vault-status-card">
+        <div class="vault-title">🔒 خزنة المفضلة الدائمة مفعّلة</div>
+        <p>مفضلتك محفوظة داخل برنامج R-34 ولن تضيع أبداً عند تجديد أو تغيير الاشتراك.</p>
+      </div>
+
+      <div class="sub-pill" id="subPillBtn" title="إدارة الاشتراكات">
+        <div class="sub-pill-info">
+          <div class="sub-pill-name" id="activeSubName">الباقة التجريبية 4K</div>
+          <div class="sub-pill-meta" id="activeSubMeta">جاهز للتشغيل</div>
+        </div>
+        <span>⚙️</span>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="القائمة">☰</button>
+
+        <!-- Smart Search -->
+        <div class="smart-search-wrap">
+          <div class="smart-search-box">
+            <span style="font-size:17px">🔍</span>
+            <input type="text" id="smartSearchInput" autocomplete="off"
+                   placeholder="بحث ذكي: اكتب اسم قناة، فيلم، مسلسل، أو (4K / رياضة)...">
+            <button class="search-icon-btn" id="voiceSearchBtn" title="بحث صوتي">🎙️</button>
+            <button class="search-icon-btn" id="clearSearchBtn" title="مسح">✕</button>
+          </div>
+          <div class="search-dropdown" id="searchDropdown"></div>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="btn btn-primary" id="openSubModalBtn">➕ الاشتراكات</button>
+          <button class="btn" id="openSettingsBtn" title="الإعدادات" aria-label="الإعدادات">⚙️</button>
+        </div>
+      </header>
+
+      <section class="content-scroll" id="contentArea"></section>
+    </main>
+  </div>
+
+  <nav class="bottom-nav" id="bottomNav" aria-label="التنقل">
+    <button data-view="home"><span>🏠</span>الرئيسية</button>
+    <button data-view="live"><span>📡</span>مباشر</button>
+    <button data-view="movies"><span>🎬</span>أفلام</button>
+    <button data-view="series"><span>📺</span>مسلسلات</button>
+    <button data-view="favorites"><span>❤️</span>المفضلة</button>
+  </nav>
+
+  <div class="loading-card" id="loadingCard"><div class="spinner"></div><div class="msg" id="loadingMsg">جاري التحميل...</div></div>
+
+  <!-- Universal Player -->
+  <div class="player-modal" id="playerModal">
+    <div class="player-stage" id="playerStage">
+      <video id="r34Video" playsinline autoplay></video>
+      <video id="r34VideoSecondary" playsinline muted autoplay></video>
+      <div class="dim-layer" id="dimLayer"></div>
+      <div class="gesture-layer" id="gestureLayer"></div>
+      <div class="osd" id="osd"></div>
+
+      <div class="player-loader" id="playerLoader">
+        <div class="spinner"></div>
+        <div id="playerLoaderMsg" style="font-weight:800;color:var(--accent)">جاري تشغيل البث...</div>
+      </div>
+
+      <div class="player-error" id="playerError">
+        <div id="playerErrorMsg">تعذر التشغيل</div>
+        <div class="err-actions">
+          <button class="btn btn-primary" id="retryBtn">🔄 إعادة المحاولة</button>
+          <button class="btn" id="errNextBtn">⏭ التالي</button>
+        </div>
+      </div>
+
+      <div class="player-overlay" id="playerOverlay">
+        <div class="player-topbar">
+          <button class="btn" id="closePlayerBtn" aria-label="رجوع">➜ رجوع</button>
+          <div class="player-title-block">
+            <div class="player-title" id="playerTitle">عنوان القناة</div>
+            <div class="telemetry-hud">
+              <span class="live-dot" id="playerLiveDot">مباشر</span>
+              <span class="hud-pill" id="hudResolution">AUTO</span>
+              <span class="hud-pill" id="hudEngine">HLS</span>
+              <span class="hud-pill" id="hudBitrate">-- Mbps</span>
+            </div>
+          </div>
+          <div class="top-actions">
+            <button class="btn" id="channelsBtn">📋 القنوات</button>
+            <button class="btn" id="playerFavBtn">🤍 مفضلة</button>
+          </div>
+        </div>
+
+        <div class="player-bottom">
+          <div class="epg-now" id="epgNow"></div>
+          <div class="player-controls-bar">
+            <div class="seek-row">
+              <span id="timeCurrent">00:00</span>
+              <input type="range" id="seekBar" min="0" max="100" value="0" step="0.1" aria-label="شريط التقديم">
+              <span id="timeDuration">00:00</span>
+            </div>
+            <div class="controls-row">
+              <div class="ctrl-group">
+                <button class="btn" id="prevBtn" title="السابق">⏮</button>
+                <button class="btn" id="seekBackBtn" title="رجوع 10 ثوان">⏪ 10</button>
+                <button class="btn btn-primary btn-lg" id="playPauseBtn" title="تشغيل / إيقاف">⏸</button>
+                <button class="btn" id="seekFwdBtn" title="تقديم 10 ثوان">10 ⏩</button>
+                <button class="btn" id="nextBtn" title="التالي">⏭</button>
+              </div>
+              <div class="ctrl-group">
+                <button class="btn" id="settingsBtn">⚙ الجودة والصوت والترجمة</button>
+                <button class="btn" id="pipBtn" title="صورة داخل صورة">📺</button>
+                <button class="btn" id="splitViewBtn" title="شاشة منقسمة">🪟</button>
+                <button class="btn" id="fullscreenBtn" title="ملء الشاشة / نسبة العرض">⛶</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="side-panel" id="playerMenu"></aside>
+      <aside class="side-panel" id="channelPanel"></aside>
+      <input type="file" id="subtitleFileInput" accept=".srt,.vtt" style="display:none">
+    </div>
+  </div>
+
+  <!-- Subscription Manager Modal -->
+  <div class="modal-backdrop" id="subModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>⚙️ إدارة الاشتراكات (Xtream Codes & M3U)</h3>
+        <button class="btn" id="closeSubModalBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="vault-status-card">
+          <div class="vault-title">🛡️ تطمّن عند تجديد أو تغيير اشتراكك</div>
+          <p>يمكنك إضافة أو حذف أي اشتراك بحرية تامة؛ مفضلتك محفوظة داخل خزنة R-34 وسيتم إعادة ربطها تلقائياً مع الاشتراك الجديد.</p>
+        </div>
+
+        <div class="tabs-row">
+          <button class="tab-btn active" data-tab="xtream">Xtream Codes API</button>
+          <button class="tab-btn" data-tab="m3u">رابط أو ملف M3U / M3U8</button>
+        </div>
+
+        <div id="tabXtream" style="display:flex;flex-direction:column;gap:12px">
+          <div class="form-group">
+            <label>اسم الاشتراك (اختياري)</label>
+            <input class="form-input" id="xtName" placeholder="مثال: اشتراكي الرئيسي 4K">
+          </div>
+          <div class="form-group">
+            <label>رابط السيرفر (Host URL)</label>
+            <input class="form-input" id="xtServer" dir="ltr" placeholder="http://example-iptv.com:8080">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="form-group">
+              <label>اسم المستخدم (Username)</label>
+              <input class="form-input" id="xtUser" dir="ltr" placeholder="username">
+            </div>
+            <div class="form-group">
+              <label>كلمة المرور (Password)</label>
+              <input class="form-input" id="xtPass" type="password" dir="ltr" placeholder="••••••••">
+            </div>
+          </div>
+          <button class="btn btn-primary" id="connectXtreamBtn">🚀 اتصال وتشغيل الاشتراك</button>
+        </div>
+
+        <div id="tabM3u" style="display:none;flex-direction:column;gap:12px">
+          <div class="form-group">
+            <label>اسم القائمة</label>
+            <input class="form-input" id="m3uName" placeholder="مثال: قائمة القنوات المميزة">
+          </div>
+          <div class="form-group">
+            <label>رابط M3U / M3U8</label>
+            <input class="form-input" id="m3uUrl" dir="ltr" placeholder="http://.../playlist.m3u8">
+          </div>
+          <button class="btn btn-primary" id="connectM3uUrlBtn">🔗 تحميل من الرابط</button>
+
+          <hr style="border-color:var(--border);margin:4px 0">
+          <div class="form-group">
+            <label>أو ارفع ملف M3U / M3U8 من جهازك مباشرة:</label>
+            <input type="file" class="form-input" id="m3uFileInput" accept=".m3u,.m3u8,.txt">
+          </div>
+        </div>
+
+        <hr style="border-color:var(--border)">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <strong style="font-size:14px">الاشتراكات المحفوظة:</strong>
+          <button class="btn" id="loadDemoBtn">✨ تحميل الباقة التجريبية 4K</button>
+        </div>
+        <div id="savedSubsList" style="display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Series Episodes Modal -->
+  <div class="modal-backdrop" id="seriesModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="seriesModalTitle">حلقات المسلسل</h3>
+        <button class="btn" id="closeSeriesModalBtn">✕</button>
+      </div>
+      <div class="modal-body" id="seriesModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>⚙️ إعدادات التطبيق</h3>
+        <button class="btn" id="closeSettingsBtn">✕</button>
+      </div>
+      <div class="modal-body settings-body">
+        <label class="set-row"><span>تشغيل الحلقة التالية تلقائياً</span><input type="checkbox" data-setting="autoNext"></label>
+        <label class="set-row"><span>استئناف المشاهدة من آخر نقطة</span><input type="checkbox" data-setting="resume"></label>
+        <label class="set-row"><span>فتح آخر قناة عند تشغيل التطبيق</span><input type="checkbox" data-setting="reopenLast"></label>
+        <label class="set-row"><span>إخفاء الأقسام غير المناسبة للأطفال</span><input type="checkbox" data-setting="hideAdult"></label>
+        <label class="set-row"><span>رمز قفل (4 أرقام) لإظهارها</span><input class="form-input" style="max-width:110px" inputmode="numeric" maxlength="4" data-setting="pin" placeholder="----"></label>
+        <label class="set-row"><span>حجم الواجهة</span>
+          <select class="ctrl-select" data-setting="uiScale">
+            <option value="auto">تلقائي</option><option value="1">عادي</option><option value="1.15">كبير</option><option value="1.3">كبير جداً (تلفاز)</option>
+          </select></label>
+        <label class="set-row"><span>نسبة العرض الافتراضية</span>
+          <select class="ctrl-select" data-setting="defaultAspect">
+            <option value="contain">أصلي</option><option value="cover">ملء الشاشة</option><option value="fill">تمديد</option>
+          </select></label>
+        <label class="set-row"><span>صيغة البث المباشر (Xtream)</span>
+          <select class="ctrl-select" data-setting="liveFormat">
+            <option value="m3u8">m3u8 (HLS) — الأفضل</option><option value="ts">ts — إذا لم يعمل m3u8</option>
+          </select></label>
+        <label class="set-row proxy-row"><span>رابط البروكسي (للمتصفح فقط)</span><input class="form-input" dir="ltr" data-setting="proxyUrl" placeholder="http://192.168.1.10:8787"></label>
+        <p class="hint">بعد تغيير صيغة البث أعد تفعيل الاشتراك من نافذة الاشتراكات.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Splash -->
+  <div class="splash" id="splash"><div class="splash-logo">R-34</div><div class="splash-sub">IPTV 4K</div></div>
+
+  <div class="toast-stack" id="toastStack"></div>
+
+  <script src="js/vault.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/net.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/parser.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/tv.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

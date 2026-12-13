@@ -1,0 +1,14 @@
+{
+  "appId": "com.r34.iptv",
+  "appName": "R-34 IPTV",
+  "webDir": "www",
+  "backgroundColor": "#070b14",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#070b14"
+  }
+}

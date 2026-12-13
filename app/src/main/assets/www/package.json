@@ -1,0 +1,21 @@
+{
+  "name": "r34-iptv",
+  "version": "2.0.0",
+  "private": true,
+  "description": "R-34 IPTV — مشغل IPTV للجوال وأندرويد TV والمتصفح",
+  "scripts": {
+    "prepare:web": "node scripts/prepare.js",
+    "serve": "node server/server.js",
+    "android:add": "node scripts/prepare.js && npx cap add android && node scripts/patch-android.js && npx cap sync android",
+    "android:apk": "node scripts/prepare.js && npx cap sync android && node scripts/patch-android.js && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/cli": "^6.2.0",
+    "@capacitor/core": "^6.2.0",
+    "@fontsource/tajawal": "^5.0.0",
+    "dashjs": "4.7.4",
+    "hls.js": "1.5.17",
+    "mpegts.js": "1.7.3"
+  }
+}

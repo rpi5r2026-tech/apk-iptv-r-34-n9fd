@@ -1,0 +1,126 @@
+/* ================= R-34 v2 — تحسينات الجوال والتلفاز والمشغل ================= */
+html { -webkit-tap-highlight-color: transparent; }
+body { overscroll-behavior: none; }
+.app-shell { height: 100vh; height: 100dvh; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+button, .media-card, .cat-pill, .nav-btn { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.content-scroll { scroll-behavior: auto; -webkit-overflow-scrolling: touch; contain: content; }
+
+/* ---------- Splash ---------- */
+.splash { position: fixed; inset: 0; z-index: 999; background: #070b14; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; transition: opacity .35s; }
+.splash.hide { opacity: 0; pointer-events: none; }
+.splash-logo { font-size: 64px; font-weight: 900; color: var(--accent); letter-spacing: 2px; text-shadow: 0 0 30px rgba(0,229,255,.45); }
+.splash-sub { color: #fff; letter-spacing: 8px; font-weight: 700; opacity: .8; }
+
+/* ---------- Focus (ريموت / لوحة مفاتيح) ---------- */
+.kbd-nav :focus { outline: 3px solid var(--accent); outline-offset: 2px; }
+.kbd-nav .media-card:focus { transform: scale(1.05); z-index: 2; box-shadow: 0 0 0 3px var(--accent), 0 18px 36px rgba(0,229,255,.28); outline: none; }
+.kbd-nav .nav-btn:focus, .kbd-nav .btn:focus, .kbd-nav .cat-pill:focus { background: rgba(0,229,255,.16); border-color: var(--accent); }
+.tv-mode .btn, .tv-mode .cat-pill, .tv-mode .nav-btn { min-height: 52px; }
+.tv-mode .media-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 22px; }
+.tv-mode ::-webkit-scrollbar { display: none; }
+.btn-lg { font-size: 1.15em; min-width: 64px; }
+
+/* ---------- Loading overlay ---------- */
+.loading-card { position: fixed; inset: 0; z-index: 150; background: rgba(4,7,15,.88); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 20px; }
+.loading-card.show { display: flex; }
+.loading-card .msg { font-weight: 800; color: var(--accent); }
+
+/* ---------- Cards ---------- */
+.card-progress { position: absolute; bottom: 0; left: 0; right: 0; height: 4px; background: rgba(255,255,255,.18); }
+.card-progress i { display: block; height: 100%; background: var(--accent); margin-inline-start: auto; }
+.load-sentinel { height: 1px; grid-column: 1 / -1; }
+.card-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.media-card { content-visibility: auto; contain-intrinsic-size: 215px 230px; }
+
+/* ---------- Bottom navigation (الجوال) ---------- */
+.bottom-nav { display: none; }
+
+/* ---------- Settings ---------- */
+.settings-body { display: flex; flex-direction: column; gap: 6px; }
+.set-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 4px; border-bottom: 1px solid var(--border); font-weight: 700; font-size: .95rem; }
+.set-row input[type=checkbox] { width: 24px; height: 24px; accent-color: var(--accent); }
+.proxy-row { flex-direction: column; align-items: stretch; }
+.hint { color: var(--text-muted); font-size: .8rem; padding-top: 8px; }
+
+/* ================= المشغل ================= */
+.player-modal { background: #000; }
+.player-stage { position: absolute; inset: 0; flex: none; }
+.player-stage.hide-cursor { cursor: none; }
+.dim-layer { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 4; }
+.gesture-layer { position: absolute; inset: 0; z-index: 5; touch-action: none; }
+.osd { position: absolute; top: 16%; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.72); color: #fff; padding: 10px 22px; border-radius: 14px; font-weight: 900; font-size: 1.25rem; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 30; white-space: nowrap; }
+.osd.show { opacity: 1; }
+.player-loader { z-index: 14; background: rgba(0,0,0,.45); pointer-events: none; }
+
+.player-overlay { position: absolute; inset: 0; z-index: 12; display: flex; flex-direction: column; justify-content: space-between; opacity: 0; transition: opacity .25s; pointer-events: none;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.player-overlay.show { opacity: 1; }
+.player-overlay .player-topbar, .player-overlay .player-bottom { pointer-events: none; }
+.player-overlay.show .player-topbar, .player-overlay.show .player-bottom { pointer-events: auto; }
+
+.player-overlay .player-topbar { position: static; display: flex; align-items: center; gap: 12px; padding: 14px 18px 30px; background: linear-gradient(180deg, rgba(0,0,0,.82), transparent); }
+.player-title-block { flex: 1; min-width: 0; }
+.player-title { font-weight: 900; font-size: 1.05rem; line-height: 1.6; padding: 2px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.top-actions { display: flex; gap: 8px; }
+
+.player-bottom { background: linear-gradient(0deg, rgba(0,0,0,.9) 30%, transparent); padding-top: 30px; }
+.player-bottom .player-controls-bar { background: none; border: 0; padding: 4px 18px 14px; gap: 8px; }
+.epg-now { padding: 0 18px; font-size: .9rem; display: flex; flex-direction: column; gap: 4px; }
+.epg-now:empty { display: none; }
+.epg-row { display: flex; gap: 8px; align-items: baseline; }
+.epg-row span { color: var(--text-muted); font-size: .8rem; margin-inline-start: auto; }
+.epg-row.next { color: var(--text-muted); }
+.epg-progress { height: 4px; background: rgba(255,255,255,.2); border-radius: 4px; overflow: hidden; }
+.epg-progress i { display: block; height: 100%; background: var(--accent); margin-inline-start: auto; }
+
+.player-error { position: absolute; inset: 0; z-index: 16; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: rgba(0,0,0,.78); text-align: center; padding: 24px; font-weight: 800; }
+.player-error.show { display: flex; }
+.err-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
+.side-panel { position: absolute; top: 0; bottom: 0; right: 0; width: min(400px, 88vw); background: rgba(7,11,22,.97); border-left: 1px solid var(--border); z-index: 25; display: flex; flex-direction: column; transform: translateX(105%); transition: transform .25s; visibility: hidden;
+  padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+.side-panel.open { transform: none; visibility: visible; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; font-weight: 900; border-bottom: 1px solid var(--border); }
+.panel-list { overflow-y: auto; flex: 1; padding: 8px 12px 20px; -webkit-overflow-scrolling: touch; }
+.menu-group { margin-bottom: 14px; }
+.menu-title { color: var(--accent); font-weight: 900; font-size: .85rem; padding: 8px 4px 4px; }
+.menu-opt { display: flex; align-items: center; gap: 10px; width: 100%; text-align: right; padding: 12px 14px; margin: 4px 0; background: #101930; border: 1px solid var(--border); border-radius: 10px; color: #fff; font-family: inherit; font-weight: 700; font-size: .92rem; cursor: pointer; }
+.menu-opt.on { border-color: var(--accent); color: var(--accent); }
+.menu-opt .num { min-width: 38px; color: var(--text-muted); font-weight: 900; }
+.menu-opt .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ================= الجوال ================= */
+@media (max-width: 900px) {
+  .app-shell { grid-template-columns: 1fr; grid-template-rows: 1fr; padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
+  .topbar { gap: 8px; padding: 8px 10px; flex-wrap: nowrap; }
+  .smart-search-wrap { flex: 1; min-width: 0; }
+  #openSubModalBtn { font-size: 0; padding: 8px 12px; }
+  #openSubModalBtn::before { content: "➕"; font-size: 1rem; }
+  .topbar-actions { display: flex; gap: 6px; }
+  .topbar-actions .btn-primary { padding: 8px 12px; }
+  .media-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .card-thumb { height: 96px; }
+  .card-thumb.poster { height: 190px; }
+  .hero-banner { flex-direction: column; align-items: flex-start; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .bottom-nav { display: flex; position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; background: rgba(8,12,24,.97); border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); }
+  .bottom-nav button { flex: 1; background: none; border: 0; color: var(--text-muted); font-family: inherit; font-weight: 800; font-size: .7rem; padding: 8px 2px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 58px; }
+  .bottom-nav button span { font-size: 1.35rem; line-height: 1; }
+  .bottom-nav button.active { color: var(--accent); }
+  .modal-card { width: 100vw; max-width: 100vw; max-height: 100dvh; border-radius: 16px 16px 0 0; }
+  .player-overlay .player-topbar { padding: 10px 12px 24px; }
+  .top-actions .btn, .player-overlay .btn { padding: 8px 10px; font-size: .82rem; }
+  #settingsBtn { font-size: 0; padding: 8px 12px; }
+  #settingsBtn::before { content: "⚙"; font-size: 1.1rem; }
+  .controls-row { justify-content: center; }
+  .telemetry-hud .hud-pill:nth-child(n+3) { display: none; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .player-overlay .player-topbar { padding: 6px 12px 16px; }
+  .player-bottom { padding-top: 14px; }
+  .player-bottom .player-controls-bar { padding: 2px 12px 8px; gap: 4px; }
+  .epg-now { display: none; }
+  .bottom-nav button { min-height: 44px; flex-direction: row; justify-content: center; gap: 6px; }
+}
+@media (min-width: 1800px) { .media-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { * { transition-duration: 0s !important; animation-duration: 0s !important; } }

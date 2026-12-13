@@ -1,0 +1,38 @@
+name: Build APK
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Keystore
+        run: |
+          if [ ! -f app.keystore ]; then
+            keytool -genkeypair -keystore app.keystore -storepass android -keypass android -alias key -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=App"
+            git config user.name bot
+            git config user.email bot@users.noreply.github.com
+            git add app.keystore
+            git commit -m keystore
+            git push origin HEAD:${{ github.ref_name }}
+          fi
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.7'
+      - name: Build Android
+        run: gradle assembleDebug --no-daemon
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK=$(find . -name "*.apk" -not -path "*/intermediates/*" | head -n 1)
+          cp "$APK" app.apk
+          gh release create "build-${{ github.run_number }}" app.apk --title "Build ${{ github.run_number }}" --notes "APK"
